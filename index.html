@@ -1133,7 +1133,10 @@ let isSavingCloud = false;
       }
     }
 
-    async function pullFromCloud(showMsg = false) {
+const API_URL = 'https://script.google.com/macros/s/AKfycbwy4B_iMcf9Qs6TwaZ2PJ7leQ9yjKt5YWSzMAJtF046LG1zAN8xiF-o1Jazq7eQlP6r/exec';
+let isSavingCloud = false;
+
+async function pullFromCloud(showMsg = false) {
   if (!API_URL || isSavingCloud) return;
   setSyncStatus('⏳ جاري المزامنة...');
   try {
