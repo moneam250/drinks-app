@@ -1786,53 +1786,52 @@
     }
 
     function copyWhatsAppSummary() {
-  const venue = getActiveVenue();
-  const day = getCurrentDay();
-  const agg = {};
-  let total = 0;
+      const venue = getActiveVenue();
+      const day = getCurrentDay();
+      const agg = {};
+      let total = 0;
 
-  (day.orders || []).forEach((o) => {
-    const c = calcOrder(o, venue);
-    total += c.finalTotal;
-    const isMin = c.raw < MIN_CHARGE;
+      (day.orders || []).forEach((o) => {
+        const c = calcOrder(o, venue);
+        total += c.finalTotal;
+        const isMin = c.raw < MIN_CHARGE;
 
-    Object.entries(o.items || {}).forEach(([itemId, qty]) => {
-      if (!qty) return;
-      const m = venue.menu.find((x) => x.id === itemId);
-      if (!m) return;
-      if (!agg[itemId]) agg[itemId] = { name: m.name, minQty: 0, regQty: 0 };
-      if (isMin) agg[itemId].minQty += qty;
-      else agg[itemId].regQty += qty;
-    });
-  });
+        Object.entries(o.items || {}).forEach(([itemId, qty]) => {
+          if (!qty) return;
+          const m = venue.menu.find((x) => x.id === itemId);
+          if (!m) return;
+          if (!agg[itemId]) agg[itemId] = { name: m.name, minQty: 0, regQty: 0 };
+          if (isMin) agg[itemId].minQty += qty;
+          else agg[itemId].regQty += qty;
+        });
+      });
 
-  const lines = [
-    `☕ طلبات ${venue.name}`,
-    `📅 التاريخ: ${state.activeDate}`,
-    ''
-  ];
+      const lines = [
+        `☕ طلبات ${venue.name}`,
+        `📅 التاريخ: ${state.activeDate}`,
+        ''
+      ];
 
-  const drinkLines = Object.values(agg).map((item) => {
-    const sum = item.minQty + item.regQty;
-    if (item.minQty > 0 && item.regQty > 0) {
-      return `${sum} ${item.name} (${item.minQty} مينيمم - ${item.regQty} بالسعر العادي)`;
-    }
-    if (item.minQty > 0) {
-      return `${sum} ${item.name} (${item.minQty} مينيمم)`;
-    }
-    return `${sum} ${item.name} (بالسعر العادي)`;
-  });
+      const drinkLines = Object.values(agg).map((item) => {
+        const sum = item.minQty + item.regQty;
+        if (item.minQty > 0 && item.regQty > 0) {
+          return `${sum} ${item.name} (${item.minQty} مينيمم - ${item.regQty} بالسعر العادي)`;
+        }
+        if (item.minQty > 0) {
+          return `${sum} ${item.name} (${item.minQty} مينيمم)`;
+        }
+        return `${sum} ${item.name} (${item.regQty} بالسعر العادي)`;
+      });
 
-  if (drinkLines.length) {
-    lines.push(...drinkLines);
-  } else {
-    lines.push('لا توجد مشاريب مسجلة');
-  }
+      if (drinkLines.length) {
+        lines.push(...drinkLines);
+      } else {
+        lines.push('لا توجد مشاريب مسجلة');
+      }
 
-  lines.push('', `الإجمالي النهائي ${total} جنيه`);
+      lines.push('', `الإجمالي النهائي ${total} جنيه`);
 
-  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('تم نسخ ملخص واتساب'));
-};
+      navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('تم نسخ ملخص واتساب'));
     }
 
     renderAll();
