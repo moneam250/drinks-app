@@ -22,7 +22,6 @@
       --brown: #4a2e1b;
       --brown-2: #6e4529;
       --accent: #c46d2d;
-      --accent-2: #e08a3c;
       --border: #dfcbb6;
       --ok: #1b7a48;
       --warn: #9c5700;
@@ -165,12 +164,7 @@
       align-items: center;
       gap: 5px;
     }
-    .person-pill.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .person-pill .dot { font-size: 0.78rem; }
+    .person-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
     @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -191,6 +185,8 @@
     }
     .order-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
     .order-name { font-weight: 800; font-size: 1rem; color: var(--brown); }
+    .note-row { display: flex; gap: 8px; align-items: center; }
+    .note-input { flex: 1; font-size: 0.85rem; padding: 6px 10px; }
     .items-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .qty-box {
       display: inline-flex;
@@ -533,7 +529,7 @@
         const active = idx === selectedPersonIndex ? 'active' : '';
         return `
           <button class="person-pill ${active}" onclick="focusPerson(${idx})">
-            <span class="dot">${o.paid ? '✅' : '⏳'}</span>
+            <span>${o.paid ? '✅' : '⏳'}</span>
             <span>${o.name}</span>
           </button>
         `;
@@ -565,6 +561,11 @@
                 </button>
               </div>
             </div>
+
+            <div class="note-row" onclick="event.stopPropagation()">
+              <input class="note-input" value="${String(o.note || '').replace(/"/g, '&quot;')}" placeholder="📝 ملاحظة للشخص..." onchange="setNote(${idx}, this.value)" />
+            </div>
+
             <div class="items-row" onclick="event.stopPropagation()">
               ${itemEntries.map(([id, qty]) => {
                 const m = menuMap.get(id);
@@ -697,6 +698,13 @@
       commitChange();
     }
 
+    function setNote(idx, val) {
+      const day = getActiveDay();
+      if (!day.orders[idx]) return;
+      day.orders[idx].note = val;
+      commitChange();
+    }
+
     function addDrinkToSelected(drinkId) {
       const day = getActiveDay();
       if (!day.orders.length) return showToast('أضف شخصاً أولاً');
@@ -724,7 +732,7 @@
       const name = (input.value || '').trim();
       if (!name) return;
       const day = getActiveDay();
-      day.orders.push({ name, items: {}, payment: '', paid: false });
+      day.orders.push({ name, items: {}, payment: '', paid: false, note: '' });
       selectedPersonIndex = day.orders.length - 1;
       input.value = '';
       commitChange();
