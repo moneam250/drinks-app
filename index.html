@@ -96,6 +96,7 @@
       justify-content: center;
       gap: 6px;
       white-space: nowrap;
+      text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -109,6 +110,12 @@
     .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
     .btn-light:hover { background: rgba(255,255,255,0.26); }
     .btn-sm { padding: 5px 10px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-instapay {
+      background: linear-gradient(135deg, #25388c 0%, #3b59d4 100%);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(37, 56, 140, 0.25);
+    }
+    .btn-instapay:hover { filter: brightness(1.06); }
 
     .rules-box {
       background: var(--accent-soft);
@@ -195,6 +202,20 @@
       font-weight: 800;
       color: var(--primary);
     }
+
+    .instapay-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eef2ff;
+      border: 1.5px solid #9ab0f5;
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+    }
+    .instapay-banner strong { color: #1f317a; font-size: 0.92rem; }
 
     .draft-box {
       background: var(--bg);
@@ -331,6 +352,25 @@
     select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(184,111,44,0.15); }
     .field-error { border-color: var(--danger) !important; box-shadow: 0 0 0 3px rgba(169,50,38,0.16) !important; }
 
+    .status-select {
+      width: auto !important;
+      padding: 4px 8px !important;
+      font-size: 0.8rem !important;
+      font-weight: 800 !important;
+      border-radius: 999px !important;
+      cursor: pointer;
+    }
+    .status-paid {
+      background: var(--green-soft) !important;
+      color: var(--green) !important;
+      border-color: #9ec5aa !important;
+    }
+    .status-unpaid {
+      background: var(--danger-soft) !important;
+      color: var(--danger) !important;
+      border-color: #e4b5b0 !important;
+    }
+
     .badge {
       display: inline-block;
       padding: 2px 9px;
@@ -339,6 +379,7 @@
       font-weight: 700;
     }
     .badge-min { background: var(--danger-soft); color: var(--danger); }
+    .badge-paid { background: var(--green-soft); color: var(--green); }
     .badge-venue { background: var(--accent-soft); color: var(--primary); }
 
     .accordion-header {
@@ -412,7 +453,7 @@
     .qty-ctrl span { font-weight: 800; min-width: 24px; text-align: center; }
 
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 640px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 720px; }
     th, td {
       padding: 10px 8px;
       border-bottom: 1px solid var(--border);
@@ -726,7 +767,7 @@
 
           <div class="toolbar-field">
             <label for="paymentSelect">طريقة الدفع</label>
-            <select id="paymentSelect" onchange="this.classList.remove('field-error')">
+            <select id="paymentSelect" onchange="onPaymentChange()">
               <option value="">-- اختر طريقة الدفع --</option>
               <option value="كاش">كاش</option>
               <option value="انستاباي">انستاباي</option>
@@ -741,6 +782,16 @@
             <label for="quickMenuSelect">اختيار سريع من المنيو</label>
             <select id="quickMenuSelect" onchange="onQuickMenuSelect()"></select>
           </div>
+        </div>
+
+        <div class="instapay-banner hidden" id="instapayBanner">
+          <div>
+            <strong>جاهز للدفع عبر إنستاباي؟</strong>
+            <div class="muted">اضغط على الزر لفتح رابط الإنستاباي مباشرة.</div>
+          </div>
+          <a class="btn btn-instapay" href="https://ipn.eg/S/mon3em250/instapay/3bExLk" target="_blank" rel="noopener noreferrer">
+            💳 الدفع عبر إنستاباي
+          </a>
         </div>
 
         <div class="draft-box">
@@ -780,6 +831,7 @@
               <th>الخام</th>
               <th>المطلوب دفعه بالكامل</th>
               <th>طريقة الدفع</th>
+              <th>الحالة</th>
               <th>إجراء</th>
             </tr>
           </thead>
@@ -827,6 +879,8 @@
     const MIN_CHARGE = 60;
     const STORAGE_KEY = 'drinks_app_v12_data';
     const API_URL = 'https://script.google.com/macros/s/AKfycbwy4B_iMcf9Qs6TwaZ2PJ7leQ9yjKt5YWSzMAJtF046LG1zAN8xiF-o1Jazq7eQlP6r/exec';
+    const INSTAPAY_URL = 'https://ipn.eg/S/mon3em250/instapay/3bExLk';
+    const PAYMENT_METHODS = ['كاش', 'انستاباي', 'فودافون كاش', 'اتصالات كاش', 'اورانج كاش', 'وي باي'];
 
     function escapeHtml(str) {
       return String(str || '')
@@ -1020,7 +1074,7 @@
           [today]: {
             venueId: 'bonswar',
             orders: [
-              { name: 'شهاب حسن', items: {}, payment: 'انستاباي' }
+              { name: 'شهاب حسن', items: {}, payment: 'انستاباي', paid: false }
             ]
           }
         }
@@ -1157,6 +1211,7 @@
         document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
         document.getElementById('newDayDate').value = state.activeDate;
         renderAdmin();
+        renderTableAndStats();
         showToast('تم دخول الأدمن بنجاح');
       } else if (pass !== null) {
         alert('رمز المرور غير صحيح');
@@ -1174,7 +1229,32 @@
       document.getElementById('adminToggleBtn').textContent = '🔒 دخول الأدمن';
       document.getElementById('adminPanel').classList.remove('open');
       document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+      renderTableAndStats();
       showToast('تم الخروج من وضع الأدمن');
+    }
+
+    function onPaymentChange() {
+      const payEl = document.getElementById('paymentSelect');
+      payEl.classList.remove('field-error');
+      updateInstapayBanner();
+    }
+
+    function updateInstapayBanner() {
+      const payVal = document.getElementById('paymentSelect').value;
+      const banner = document.getElementById('instapayBanner');
+      if (!banner) return;
+      if (payVal === 'انستاباي') banner.classList.remove('hidden');
+      else banner.classList.add('hidden');
+    }
+
+    function updateOrderPaidStatus(index, paidValue) {
+      if (!isAdmin) return showToast('تغيير الحالة متاح للأدمن فقط');
+      const day = getCurrentDay();
+      if (!day.orders[index]) return;
+      day.orders[index].paid = paidValue === 'true' || paidValue === true;
+      saveState();
+      renderTableAndStats();
+      showToast(day.orders[index].paid ? 'تم التحديث: تم الدفع' : 'تم التحديث: لم يدفع بعد');
     }
 
     function renderAutocomplete() {
@@ -1315,7 +1395,7 @@
         showToast('الاسم موجود بالفعل اليوم');
         return;
       }
-      day.orders.push({ name, items: {}, payment: '' });
+      day.orders.push({ name, items: {}, payment: '', paid: false });
       input.value = '';
       document.getElementById('autocompleteList').classList.remove('open');
       saveState();
@@ -1415,6 +1495,7 @@
         draftItems = { ...(day.orders[idx].items || {}) };
         payEl.value = day.orders[idx].payment || '';
       }
+      updateInstapayBanner();
       renderDraftItems();
       renderMenu();
       updateDraftPreview();
@@ -1556,6 +1637,7 @@
 
       day.orders[idx].items = { ...draftItems };
       day.orders[idx].payment = payment;
+      if (typeof day.orders[idx].paid !== 'boolean') day.orders[idx].paid = false;
       saveState();
       renderAll();
       showToast('تم حفظ وتحديث طلب ' + day.orders[idx].name);
@@ -1597,6 +1679,7 @@
         if (prevVal !== '' && day.orders[prevVal]) pSel.value = prevVal;
       }
 
+      updateInstapayBanner();
       renderQuickMenu();
       renderDraftItems();
       renderMenu();
@@ -1668,7 +1751,7 @@
       const minPeople = [];
 
       if (!day.orders.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">لا يوجد حاضرين مسجلين في هذا التاريخ.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">لا يوجد حاضرين مسجلين في هذا التاريخ.</td></tr>`;
       } else {
         tbody.innerHTML = day.orders.map((o, i) => {
           const c = calcOrder(o, venue);
@@ -1679,6 +1762,7 @@
           if (c.minDiff > 0) minPeople.push(o.name);
 
           const isMinGroup = c.raw < MIN_CHARGE;
+          const isPaid = Boolean(o.paid);
 
           Object.entries(o.items || {}).forEach(([itemId, qty]) => {
             if (!qty) return;
@@ -1691,6 +1775,21 @@
             drinkAgg[key].people.push(qty > 1 ? `${o.name} (${qty})` : o.name);
           });
 
+          const statusCell = isAdmin
+            ? `
+              <select class="status-select ${isPaid ? 'status-paid' : 'status-unpaid'}" onchange="updateOrderPaidStatus(${i}, this.value)">
+                <option value="false" ${!isPaid ? 'selected' : ''}>لم يدفع بعد</option>
+                <option value="true" ${isPaid ? 'selected' : ''}>تم الدفع</option>
+              </select>
+            `
+            : `<span class="badge ${isPaid ? 'badge-paid' : 'badge-min'}">${isPaid ? 'تم الدفع' : 'لم يدفع بعد'}</span>`;
+
+          const payCell = o.payment
+            ? (o.payment === 'انستاباي'
+                ? `<a class="badge badge-venue" href="${escapeHtml(INSTAPAY_URL)}" target="_blank" rel="noopener noreferrer">انستاباي ↗</a>`
+                : escapeHtml(o.payment))
+            : '<span class="badge badge-min">غير محدد</span>';
+
           return `
             <tr>
               <td><strong>${i + 1}</strong></td>
@@ -1698,7 +1797,8 @@
               <td>${escapeHtml(c.text)} ${c.minDiff > 0 ? '<span class="badge badge-min">مينيمم</span>' : ''}</td>
               <td>${c.raw} ج</td>
               <td><span class="table-pay-cell">${c.finalTotal} ج</span></td>
-              <td>${o.payment ? escapeHtml(o.payment) : '<span class="badge badge-min">غير محدد</span>'}</td>
+              <td>${payCell}</td>
+              <td>${statusCell}</td>
               <td>
                 <button class="btn btn-soft btn-sm" onclick="editPersonFromTable(${i})">تعديل</button>
               </td>
@@ -1789,12 +1889,17 @@
       const venue = getActiveVenue();
       const day = getCurrentDay();
       const agg = {};
+      const paymentCounts = {};
       let total = 0;
 
       (day.orders || []).forEach((o) => {
         const c = calcOrder(o, venue);
         total += c.finalTotal;
         const isMin = c.raw < MIN_CHARGE;
+
+        if (o.payment) {
+          paymentCounts[o.payment] = (paymentCounts[o.payment] || 0) + 1;
+        }
 
         Object.entries(o.items || {}).forEach(([itemId, qty]) => {
           if (!qty) return;
@@ -1827,6 +1932,14 @@
         lines.push(...drinkLines);
       } else {
         lines.push('لا توجد مشاريب مسجلة');
+      }
+
+      const paymentLines = PAYMENT_METHODS
+        .filter((method) => (paymentCounts[method] || 0) > 0)
+        .map((method) => `${method}: ${paymentCounts[method]}`);
+
+      if (paymentLines.length) {
+        lines.push('', 'طرق الدفع:', ...paymentLines);
       }
 
       lines.push('', `الإجمالي النهائي ${total} جنيه`);
