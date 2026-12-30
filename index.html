@@ -1133,27 +1133,42 @@
     }
 
     async function pullFromCloud(showMsg = false) {
-      if (!API_URL || isSavingCloud) return;
-      try {
-        const res = await fetch(API_URL + '?t=' + Date.now(), { cache: 'no-store' });
-        const data = await res.json();
-        if (data && data.ok && data.state && data.state.days && data.state.venues) {
-          const remoteTs = data.state.updatedAt || 0;
-          const localTs = state.updatedAt || 0;
-          if (remoteTs >= localTs || showMsg) {
-            state = data.state;
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-            renderAll();
-            if (showMsg) showToast('تم التحديث من الشيت');
-          }
-          setSyncStatus('☁️ مزامن');
-        } else {
-          setSyncStatus('☁️ جاهز');
+  if (!API_URL || isSavingCloud) return;
+  setSyncStatus('⏳ جاري المزامنة...');
+  try {
+    const res = await fetch(API_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    const data = await res.json();
+
+    if (data && data.ok && data.state && data.state.days && data.state.venues) {
+      const hasDays = Object.keys(data.state.days).length > 0;
+      const hasVenues = Array.isArray(data.state.venues) && data.state.venues.length > 0;
+
+      if (hasDays && hasVenues) {
+        state = data.state;
+
+        // تأكد إن المكان والتاريخ النشطين موجودين فعلاً
+        if (!state.venues.some(v => v.id === state.activeVenueId)) {
+          state.activeVenueId = state.venues[0].id;
         }
-      } catch (err) {
-        setSyncStatus('⚠️ تعذر التحديث');
+        if (!state.days[state.activeDate]) {
+          const dates = Object.keys(state.days).sort();
+          state.activeDate = dates[dates.length - 1] || '';
+        }
+
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        renderAll();
+        setSyncStatus('☁️ مزامن');
+        if (showMsg) showToast('تم التحديث من الشيت');
+        return;
       }
     }
+
+    setSyncStatus('☁️ جاهز');
+  } catch (err) {
+    console.error('pullFromCloud error:', err);
+    setSyncStatus('⚠️ تعذر التحديث');
+  }
+}
 
     function showToast(msg) {
       const t = document.getElementById('toast');
