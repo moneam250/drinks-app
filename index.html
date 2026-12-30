@@ -15,16 +15,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #faf6f0;
-      --card: #ffffff;
-      --ink: #2a1d14;
-      --muted: #6f5b4d;
+      --bg: radial-gradient(circle at top, #fffaf3 0%, #f4eadc 65%, #eadbc8 100%);
+      --card: #fffdf9;
+      --ink: #2b1d14;
+      --muted: #725c4c;
       --brown: #4a2e1b;
-      --brown-2: #6d462b;
+      --brown-2: #6e4529;
       --accent: #c46d2d;
-      --border: #e6d9cc;
-      --ok: #1f7a4c;
-      --warn: #a15c00;
+      --accent-2: #e08a3c;
+      --border: #dfcbb6;
+      --ok: #1b7a48;
+      --warn: #9c5700;
     }
     * { box-sizing: border-box; }
     body {
@@ -33,14 +34,15 @@
       background: var(--bg);
       color: var(--ink);
       padding: 16px;
+      min-height: 100vh;
     }
-    .container { max-width: 1120px; margin: 0 auto; display: grid; gap: 14px; }
+    .container { max-width: 1160px; margin: 0 auto; display: grid; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 16px;
-      box-shadow: 0 4px 16px rgba(74, 46, 27, 0.05);
+      box-shadow: 0 8px 24px rgba(74, 46, 27, 0.08);
     }
     .app-header {
       display: flex;
@@ -48,22 +50,25 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      border-bottom: 3px solid var(--brown);
+      background: linear-gradient(135deg, #4a2e1b 0%, #6d452a 100%);
+      color: #fff;
+      border: none;
     }
-    .brand h1 { margin: 0; font-size: 1.35rem; color: var(--brown); }
-    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .brand h1 { margin: 0; font-size: 1.35rem; color: #fff; }
+    .brand p { margin: 4px 0 0; color: #f6e7d7; font-size: 0.9rem; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .sync-pill {
       padding: 6px 12px;
       border-radius: 999px;
-      background: #f3ece4;
-      color: var(--brown);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
       font-size: 0.85rem;
       font-weight: 700;
     }
     .btn {
-      border: none;
-      border-radius: 10px;
+      border: 1px solid transparent;
+      border-radius: 12px;
       padding: 9px 14px;
       font-family: inherit;
       font-weight: 700;
@@ -72,49 +77,117 @@
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(43, 29, 20, 0.08);
     }
-    .btn-sm { padding: 7px 11px; font-size: 0.85rem; }
-    .btn-primary { background: var(--brown); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-light { background: #f3ece4; color: var(--brown); }
-    .btn-ok { background: #e8f6ee; color: var(--ok); border: 1px solid #b6e3c9; }
-    .btn-warn { background: #fff4e5; color: var(--warn); border: 1px solid #f5d09b; }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 7px 11px; font-size: 0.84rem; }
+    .btn-primary { background: linear-gradient(180deg, #5a3822, #432817); color: #fff; }
+    .btn-accent { background: linear-gradient(180deg, #d67b35, #b85f20); color: #fff; }
+    .btn-light { background: #fbf4eb; color: var(--brown); border-color: var(--border); }
+    .btn-ok { background: #e6f6ed; color: var(--ok); border-color: #a8dfc1; }
+    .btn-warn { background: #fff3e2; color: var(--warn); border-color: #f0ca92; }
     .controls-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
     .field-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input {
       font-family: inherit;
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 8px 11px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--ink);
     }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
-    .badge-venue { background: #efe3d6; color: var(--brown); }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-venue { background: #f2e4d5; color: var(--brown); border: 1px solid #e1ccb5; }
     .history-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .history-label { font-size: 0.85rem; color: var(--muted); }
     .history-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       border: 1px solid var(--border);
-      background: #faf6f0;
+      background: #faf3ea;
       color: var(--brown);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.82rem;
+      padding: 5px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
       cursor: pointer;
     }
     .chip.active { background: var(--brown); color: #fff; border-color: var(--brown); }
+
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .quick-drinks { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .quick-pill {
+      border: 1px solid #dec6ae;
+      background: linear-gradient(180deg, #fffaf4, #f5e6d5);
+      color: var(--brown);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-pill:hover { border-color: var(--accent); }
+
+    .people-directory {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #faf4ec;
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+    }
+    .people-pills { display: flex; flex-wrap: wrap; gap: 6px; max-height: 118px; overflow: auto; }
+    .person-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .person-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .person-pill .dot { font-size: 0.78rem; }
+
     .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
     @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
     .orders-list { display: grid; gap: 10px; margin-top: 10px; }
     .order-item {
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px;
-      background: #fffdfb;
+      background: #fff;
       display: grid;
       gap: 8px;
+      box-shadow: 0 2px 8px rgba(74, 46, 27, 0.04);
+    }
+    .order-item.selected {
+      border-color: var(--accent);
+      background: #fffaf4;
+      box-shadow: 0 0 0 2px rgba(196, 109, 45, 0.16);
     }
     .order-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
     .order-name { font-weight: 800; font-size: 1rem; color: var(--brown); }
@@ -124,49 +197,41 @@
       align-items: center;
       gap: 6px;
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 3px 7px;
-      background: #faf6f0;
+      background: #faf5ee;
       font-size: 0.84rem;
     }
     .qty-box button {
-      width: 22px; height: 22px; border: none; border-radius: 6px;
+      width: 22px; height: 22px; border: none; border-radius: 7px;
       background: var(--brown); color: #fff; font-weight: 700; cursor: pointer;
     }
     .menu-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-height: 460px; overflow: auto; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; max-height: 460px; overflow: auto; }
     .menu-btn {
       text-align: right;
       border: 1px solid var(--border);
-      background: #fff;
-      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff, #fcf7f1);
+      border-radius: 13px;
       padding: 10px;
       cursor: pointer;
       display: grid;
       gap: 4px;
     }
-    .menu-btn:hover { border-color: var(--accent); background: #fff9f3; }
+    .menu-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
     .menu-btn .price { color: var(--accent); font-weight: 800; font-size: 0.9rem; }
-    .bottom-section { display: grid; gap: 14px; }
+
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
     .stat {
-      background: #faf6f0;
+      background: linear-gradient(180deg, #fffcf7, #f6ece0);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
       text-align: center;
     }
     .stat .k { font-size: 0.85rem; color: var(--muted); }
     .stat .v { font-size: 1.35rem; font-weight: 800; color: var(--brown); margin-top: 4px; }
-    .summary-box {
-      white-space: pre-wrap;
-      background: #faf6f0;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.92rem;
-      line-height: 1.7;
-    }
+
     .hidden { display: none !important; }
     .toast {
       position: fixed;
@@ -179,13 +244,17 @@
       border-radius: 999px;
       font-weight: 700;
       z-index: 999;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
     }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      position: fixed; inset: 0; background: rgba(34, 21, 13, 0.52);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 900;
     }
-    .modal-card { width: 100%; max-width: 520px; background: #fff; border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
+    .modal-card {
+      width: 100%; max-width: 640px; max-height: 85vh; overflow: auto;
+      background: #fffdf9; border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; display: grid; gap: 12px; box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+    }
   </style>
 </head>
 <body>
@@ -199,61 +268,79 @@
         <span class="sync-pill" id="syncStatus">⏳ جاري المزامنة...</span>
         <button class="btn btn-light btn-sm" onclick="pullFromCloud(true)">🔄 تحديث</button>
         <button class="btn btn-light btn-sm" onclick="copyWhatsAppSummary()">📋 نسخ ملخص واتساب</button>
-        <button class="btn btn-accent btn-sm" id="adminToggleBtn" onclick="toggleAdminAuth()">🔒 دخول الأدمن</button>
+        <button class="btn btn-accent btn-sm" id="adminToggleBtn" onclick="toggleAdminAuth()">🔐 دخول الأدمن</button>
       </div>
     </header>
 
     <section class="card">
       <div class="controls-row">
         <div class="field-group">
-          <label for="dateSelect"><strong>التاريخ:</strong></label>
+          <label for="dateSelect"><strong>📅 التاريخ:</strong></label>
           <select id="dateSelect" onchange="onDateChange()"></select>
-          <span class="badge badge-venue" id="activeVenueBadge">بنسوار</span>
+          <span class="badge badge-venue" id="activeVenueBadge">📍 بنسوار</span>
         </div>
         <div class="field-group admin-only hidden">
           <button class="btn btn-primary btn-sm" onclick="openAdminPanel()">⚙️ لوحة تحكم الأدمن</button>
         </div>
       </div>
       <div class="history-bar">
-        <div class="history-label">سجل الأيام المسجلة (اضغط لفتح التفاصيل والحساب):</div>
+        <div class="history-label">🗓️ سجل الأيام المسجلة:</div>
         <div class="history-chips" id="mainHistoryChips"></div>
       </div>
+    </section>
+
+    <section class="card quick-bar">
+      <div class="quick-drinks" id="quickDrinksBar"></div>
+      <button class="btn btn-accent btn-sm" onclick="openBigSpecialsModal()">⭐ المميز الكبير</button>
     </section>
 
     <div class="grid-2">
       <section class="card">
         <div class="controls-row">
-          <h2 style="margin:0;font-size:1.1rem;">الطلبات</h2>
+          <h2 style="margin:0;font-size:1.1rem;">🧾 الطلبات</h2>
           <div class="field-group admin-only hidden">
             <input id="newPersonName" placeholder="اسم الشخص..." />
-            <button class="btn btn-primary btn-sm" onclick="addPerson()">+ إضافة</button>
+            <button class="btn btn-primary btn-sm" onclick="addPerson()">➕ إضافة</button>
           </div>
         </div>
+
+        <div class="people-directory">
+          <div class="controls-row" style="gap:8px;">
+            <input id="personSearchInput" placeholder="🔎 ابحث عن اسمك بسرعة..." oninput="renderOrdersOnly()" style="flex:1;min-width:190px;" />
+            <span class="badge badge-venue" id="selectedPersonBadge">المحدد: —</span>
+          </div>
+          <div class="people-pills" id="peoplePills"></div>
+        </div>
+
         <div class="orders-list" id="ordersList"></div>
       </section>
 
       <section class="card">
-        <h2 style="margin:0 0 8px;font-size:1.1rem;">المنيو</h2>
+        <h2 style="margin:0 0 8px;font-size:1.1rem;">🍹 المنيو</h2>
         <div class="menu-cats" id="menuCats"></div>
         <div class="menu-grid" id="menuGrid"></div>
       </section>
     </div>
 
-    <section class="card bottom-section">
+    <section class="card">
       <div class="stats-grid" id="statsGrid"></div>
-      <div>
-        <div class="controls-row" style="margin-bottom:8px;">
-          <h2 style="margin:0;font-size:1.1rem;">ملخص واتساب</h2>
-          <button class="btn btn-primary btn-sm" onclick="copyWhatsAppSummary()">📋 نسخ</button>
-        </div>
-        <div class="summary-box" id="summaryBox"></div>
-      </div>
     </section>
   </div>
 
-  <div class="modal-backdrop hidden" id="adminModal">
+  <div class="modal-backdrop hidden" id="bigSpecialsModal" onclick="if(event.target===this) closeBigSpecialsModal()">
     <div class="modal-card">
-      <h3 style="margin:0;">لوحة تحكم الأدمن</h3>
+      <div class="controls-row">
+        <h3 style="margin:0;">⭐ المميز الكبير</h3>
+        <button class="btn btn-light btn-sm" onclick="closeBigSpecialsModal()">✖ إغلاق</button>
+      </div>
+      <p style="margin:0;color:var(--muted);font-size:0.9rem;">الضغط على أي مشروب يضيفه مباشرة للشخص المحدد حالياً.</p>
+      <div class="menu-grid" id="bigSpecialsGrid" style="max-height:none;"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="adminModal" onclick="if(event.target===this) closeAdminPanel()">
+    <div class="modal-card">
+      <h3 style="margin:0;">⚙️ لوحة تحكم الأدمن</h3>
       <div class="field-group">
         <label>الحد الأدنى للفرد (جنيه):</label>
         <input type="number" id="minChargeInput" min="0" step="5" />
@@ -369,38 +456,25 @@
       return { drinksTotal, isMin, finalTotal };
     }
 
-    function renderAll() {
+    function getQuickSpecials(menu) {
+      const preferredIds = ['bc1', 'bh1', 'bh3', 'bs1', 'bc7', 'bi3', 'bm2', 'bsh1'];
+      const map = new Map((menu || []).map(m => [m.id, m]));
+      const list = preferredIds.map(id => map.get(id)).filter(Boolean);
+      if (list.length >= 4) return list;
+      return (menu || []).slice(0, 6);
+    }
+
+    function buildWhatsAppSummaryText() {
       const venue = getActiveVenue();
       const day = getActiveDay();
-      const minCharge = Number(state.minCharge || 60);
-
-      document.getElementById('headerSubtitle').textContent =
-        `المكان الحالي: ${venue.name} | التاريخ: ${state.activeDate} | الحد الأدنى: ${minCharge} ج`;
-      document.getElementById('activeVenueBadge').textContent = venue.name;
-
-      document.querySelectorAll('.admin-only').forEach(el => {
-        el.classList.toggle('hidden', !isAdmin);
-      });
-      document.getElementById('adminToggleBtn').textContent = isAdmin ? '🔓 خروج الأدمن' : '🔒 دخول الأدمن';
-
-      const dateSelect = document.getElementById('dateSelect');
-      const dates = Object.keys(state.days || {}).sort();
-      dateSelect.innerHTML = dates.map(d => `<option value="${d}" ${d === state.activeDate ? 'selected' : ''}>${d}</option>`).join('');
-
-      document.getElementById('mainHistoryChips').innerHTML = dates.map(d =>
-        `<button class="chip ${d === state.activeDate ? 'active' : ''}" onclick="selectDate('${d}')">${d}</button>`
-      ).join('');
-
       const orders = day.orders || [];
       let totalFinal = 0;
-      let paidCount = 0;
       const drinkCounts = {};
       const paymentCounts = {};
 
       orders.forEach(o => {
         const calc = calcPersonTotal(o, venue.menu);
         totalFinal += calc.finalTotal;
-        if (o.paid) paidCount++;
         if (o.payment) paymentCounts[o.payment] = (paymentCounts[o.payment] || 0) + 1;
 
         const menuMap = new Map((venue.menu || []).map(m => [m.id, m]));
@@ -417,24 +491,67 @@
         }
       });
 
-      document.getElementById('statsGrid').innerHTML = `
-        <div class="stat"><div class="k">عدد الأفراد</div><div class="v">${orders.length}</div></div>
-        <div class="stat"><div class="k">تم الدفع</div><div class="v">${paidCount} / ${orders.length}</div></div>
-        <div class="stat"><div class="k">الإجمالي النهائي</div><div class="v">${totalFinal} ج</div></div>
-      `;
+      const lines = [
+        `☕ ملخص طلبات ${venue.name} (${state.activeDate})`,
+        '— — — — — — — — — —',
+        ...Object.entries(drinkCounts).map(([name, c]) =>
+          `• ${name}: ${c.total} (حد أدنى: ${c.min} | عادي: ${c.normal})`
+        ),
+        '— — — — — — — — — —',
+        'طرق الدفع:',
+        ...PAYMENT_METHODS.filter(pm => (paymentCounts[pm] || 0) > 0).map(pm => `• ${pm}: ${paymentCounts[pm]}`),
+        '— — — — — — — — — —',
+        `الإجمالي النهائي: ${totalFinal} جنيه`
+      ];
+      return lines.join('\n');
+    }
 
+    function renderQuickSpecials() {
+      const venue = getActiveVenue();
+      const quick = getQuickSpecials(venue.menu || []);
+      document.getElementById('quickDrinksBar').innerHTML =
+        `<span class="badge badge-venue">⚡ المميز السريع:</span>` +
+        quick.map(m =>
+          `<button class="quick-pill" onclick="addDrinkToSelected('${m.id}')">${m.name} (${m.price} ج)</button>`
+        ).join('');
+    }
+
+    function renderOrdersOnly() {
+      const venue = getActiveVenue();
+      const day = getActiveDay();
+      const orders = day.orders || [];
+      if (selectedPersonIndex >= orders.length) selectedPersonIndex = Math.max(0, orders.length - 1);
+
+      const q = (document.getElementById('personSearchInput')?.value || '').trim().toLowerCase();
+      const selectedOrder = orders[selectedPersonIndex];
+      document.getElementById('selectedPersonBadge').textContent =
+        `المحدد: ${selectedOrder ? selectedOrder.name : '—'}`;
+
+      document.getElementById('peoplePills').innerHTML = orders.map((o, idx) => {
+        const match = !q || String(o.name || '').toLowerCase().includes(q);
+        if (!match) return '';
+        const active = idx === selectedPersonIndex ? 'active' : '';
+        return `
+          <button class="person-pill ${active}" onclick="focusPerson(${idx})">
+            <span class="dot">${o.paid ? '✅' : '⏳'}</span>
+            <span>${o.name}</span>
+          </button>
+        `;
+      }).join('') || '<span style="color:var(--muted);font-size:0.84rem;">لا يوجد اسم مطابق للبحث.</span>';
+
+      const menuMap = new Map((venue.menu || []).map(m => [m.id, m]));
       const ordersList = document.getElementById('ordersList');
       ordersList.innerHTML = orders.map((o, idx) => {
+        if (q && !String(o.name || '').toLowerCase().includes(q)) return '';
         const calc = calcPersonTotal(o, venue.menu);
-        const menuMap = new Map((venue.menu || []).map(m => [m.id, m]));
-        const itemEntries = Object.entries(o.items || {}).filter(([, q]) => Number(q) > 0);
-        const activeSel = idx === selectedPersonIndex ? 'style="border-color: var(--accent);"' : '';
+        const itemEntries = Object.entries(o.items || {}).filter(([, qty]) => Number(qty) > 0);
+        const selClass = idx === selectedPersonIndex ? 'selected' : '';
 
         return `
-          <div class="order-item" ${activeSel} onclick="selectedPersonIndex = ${idx}; renderAll();">
+          <div class="order-item ${selClass}" id="orderCard_${idx}" onclick="selectedPersonIndex=${idx}; renderOrdersOnly();">
             <div class="order-top">
               <div>
-                <span class="order-name">${o.name}</span>
+                <span class="order-name">👤 ${o.name}</span>
                 <span class="badge badge-venue">${calc.isMin ? 'حد أدنى' : 'مشروبات'}: ${calc.finalTotal} ج</span>
               </div>
               <div class="field-group" onclick="event.stopPropagation()">
@@ -449,13 +566,13 @@
               </div>
             </div>
             <div class="items-row" onclick="event.stopPropagation()">
-              ${itemEntries.map(([id, q]) => {
+              ${itemEntries.map(([id, qty]) => {
                 const m = menuMap.get(id);
                 return `
                   <span class="qty-box">
                     <span>${m ? m.name : id}</span>
                     <button onclick="changeQty(${idx}, '${id}', -1)">-</button>
-                    <strong>${q}</strong>
+                    <strong>${qty}</strong>
                     <button onclick="changeQty(${idx}, '${id}', 1)">+</button>
                   </span>
                 `;
@@ -463,7 +580,54 @@
             </div>
           </div>
         `;
-      }).join('') || '<p style="color:var(--muted);">لا توجد طلبات مسجلة لهذا اليوم.</p>';
+      }).join('') || '<p style="color:var(--muted);">لا توجد طلبات مطابقة لهذا اليوم.</p>';
+    }
+
+    function focusPerson(idx) {
+      selectedPersonIndex = idx;
+      renderOrdersOnly();
+      const card = document.getElementById(`orderCard_${idx}`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderAll() {
+      const venue = getActiveVenue();
+      const day = getActiveDay();
+      const minCharge = Number(state.minCharge || 60);
+
+      document.getElementById('headerSubtitle').textContent =
+        `المكان الحالي: ${venue.name} | التاريخ: ${state.activeDate} | الحد الأدنى: ${minCharge} ج`;
+      document.getElementById('activeVenueBadge').textContent = `📍 ${venue.name}`;
+
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+      document.getElementById('adminToggleBtn').textContent = isAdmin ? '🔓 خروج الأدمن' : '🔐 دخول الأدمن';
+
+      const dateSelect = document.getElementById('dateSelect');
+      const dates = Object.keys(state.days || {}).sort();
+      dateSelect.innerHTML = dates.map(d => `<option value="${d}" ${d === state.activeDate ? 'selected' : ''}>${d}</option>`).join('');
+
+      document.getElementById('mainHistoryChips').innerHTML = dates.map(d =>
+        `<button class="chip ${d === state.activeDate ? 'active' : ''}" onclick="selectDate('${d}')">${d}</button>`
+      ).join('');
+
+      renderQuickSpecials();
+      renderOrdersOnly();
+
+      const orders = day.orders || [];
+      let totalFinal = 0;
+      let paidCount = 0;
+      orders.forEach(o => {
+        totalFinal += calcPersonTotal(o, venue.menu).finalTotal;
+        if (o.paid) paidCount++;
+      });
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat"><div class="k">👥 عدد الأفراد</div><div class="v">${orders.length}</div></div>
+        <div class="stat"><div class="k">✅ تم الدفع</div><div class="v">${paidCount} / ${orders.length}</div></div>
+        <div class="stat"><div class="k">💰 الإجمالي النهائي</div><div class="v">${totalFinal} ج</div></div>
+      `;
 
       const cats = ['الكل', ...(venue.categories || [])];
       document.getElementById('menuCats').innerHTML = cats.map(c =>
@@ -477,20 +641,25 @@
           <span class="price">${m.price} ج</span>
         </button>`
       ).join('');
+    }
 
-      const summaryLines = [
-        `☕ ملخص طلبات ${venue.name} (${state.activeDate})`,
-        '— — — — — — — — — —',
-        ...Object.entries(drinkCounts).map(([name, c]) =>
-          `• ${name}: ${c.total} (حد أدنى: ${c.min} | عادي: ${c.normal})`
-        ),
-        '— — — — — — — — — —',
-        'طرق الدفع:',
-        ...PAYMENT_METHODS.filter(pm => (paymentCounts[pm] || 0) > 0).map(pm => `• ${pm}: ${paymentCounts[pm]}`),
-        '— — — — — — — — — —',
-        `الإجمالي النهائي: ${totalFinal} جنيه`
-      ];
-      document.getElementById('summaryBox').textContent = summaryLines.join('\n');
+    function openBigSpecialsModal() {
+      const venue = getActiveVenue();
+      const specials = (venue.menu || []).filter(m =>
+        ['كافيين', 'أيس كافيين', 'موهيتو', 'فرابيه', 'ميلك شيك', 'سموكينج'].includes(m.cat)
+      );
+      const list = specials.length ? specials : (venue.menu || []);
+      document.getElementById('bigSpecialsGrid').innerHTML = list.map(m =>
+        `<button class="menu-btn" onclick="addDrinkToSelected('${m.id}'); closeBigSpecialsModal();">
+          <strong>${m.name}</strong>
+          <span class="price">${m.price} ج</span>
+        </button>`
+      ).join('');
+      document.getElementById('bigSpecialsModal').classList.remove('hidden');
+    }
+
+    function closeBigSpecialsModal() {
+      document.getElementById('bigSpecialsModal').classList.add('hidden');
     }
 
     function selectDate(d) { state.activeDate = d; selectedPersonIndex = 0; renderAll(); }
@@ -536,6 +705,7 @@
       order.items = order.items || {};
       order.items[drinkId] = Number(order.items[drinkId] || 0) + 1;
       commitChange();
+      showToast(`تمت إضافة المشروب لـ ${order.name}`);
     }
 
     function changeQty(idx, drinkId, delta) {
@@ -584,7 +754,7 @@
     }
 
     function copyWhatsAppSummary() {
-      const txt = document.getElementById('summaryBox').textContent || '';
+      const txt = buildWhatsAppSummaryText();
       navigator.clipboard?.writeText(txt).then(() => showToast('تم نسخ ملخص واتساب')).catch(() => showToast('تعذر النسخ'));
     }
 
