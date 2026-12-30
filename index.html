@@ -73,6 +73,15 @@
       align-items: center;
     }
 
+    .sync-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+
     .btn {
       font-family: inherit;
       font-size: 0.9rem;
@@ -187,7 +196,6 @@
       color: var(--primary);
     }
 
-    /* صندوق الأوردر الحالي التفاعلي */
     .draft-box {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -270,7 +278,6 @@
       font-size: 0.92rem;
     }
 
-    /* هايلايت المطلوب دفعه بالكامل */
     .draft-preview-wrap {
       display: flex;
       flex-wrap: wrap;
@@ -332,7 +339,6 @@
       font-weight: 700;
     }
     .badge-min { background: var(--danger-soft); color: var(--danger); }
-    .badge-ok { background: var(--green-soft); color: var(--green); }
     .badge-venue { background: var(--accent-soft); color: var(--primary); }
 
     .accordion-header {
@@ -421,8 +427,12 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--bg);
-      min-width: 125px;
+      min-width: 155px;
       overflow: hidden;
+    }
+    .drink-chip-box.min-box {
+      border-color: #e4b5b0;
+      background: #fff8f7;
     }
     .drink-chip-head {
       padding: 6px 10px;
@@ -431,17 +441,18 @@
       justify-content: space-between;
       gap: 8px;
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
       user-select: none;
     }
     .drink-chip-head:hover { background: var(--surface-alt); }
     .drink-chip-count {
-      background: var(--primary);
+      background: var(--green);
       color: #fff;
       padding: 1px 7px;
       border-radius: 999px;
       font-size: 0.78rem;
+      white-space: nowrap;
     }
     .drink-chip-count.min-count { background: var(--danger); }
     .drink-chip-names {
@@ -598,6 +609,8 @@
         <p id="headerSubtitle">المكان الحالي: — | التاريخ: —</p>
       </div>
       <div class="header-actions">
+        <span class="sync-pill" id="syncStatus">⏳ جاري المزامنة...</span>
+        <button class="btn btn-light btn-sm" onclick="pullFromCloud(true)">🔄 تحديث</button>
         <button class="btn btn-light btn-sm" onclick="copyWhatsAppSummary()">📋 نسخ ملخص واتساب</button>
         <button class="btn btn-accent btn-sm" id="adminToggleBtn" onclick="toggleAdminAuth()">🔒 دخول الأدمن</button>
       </div>
@@ -776,7 +789,7 @@
     </section>
 
     <section class="card">
-      <h3 style="color:var(--primary); margin-bottom:10px;">إجمالي عدد المشاريب المطلوبة</h3>
+      <h3 style="color:var(--primary); margin-bottom:10px;">إجمالي عدد المشاريب المطلوبة (مقسوم: بسعره vs ضمن المينيمم)</h3>
       <div class="chips-wrap" id="drinksSummaryChips"></div>
     </section>
 
@@ -813,6 +826,7 @@
     const ADMIN_PASS = '2712';
     const MIN_CHARGE = 60;
     const STORAGE_KEY = 'drinks_app_v12_data';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwy4B_iMcf9Qs6TwaZ2PJ7leQ9yjKt5YWSzMAJtF046LG1zAN8xiF-o1Jazq7eQlP6r/exec';
 
     function escapeHtml(str) {
       return String(str || '')
@@ -995,6 +1009,7 @@
     function createInitialState() {
       const today = getTodayISO();
       return {
+        updatedAt: Date.now(),
         activeVenueId: 'bonswar',
         activeDate: today,
         venues: [
@@ -1016,6 +1031,7 @@
     let isAdmin = false;
     let draftItems = {};
     let acIndex = -1;
+    let isSavingCloud = false;
 
     function loadState() {
       try {
@@ -1025,8 +1041,57 @@
       return createInitialState();
     }
 
+    function setSyncStatus(text) {
+      const el = document.getElementById('syncStatus');
+      if (el) el.textContent = text;
+    }
+
     function saveState() {
+      state.updatedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      pushToCloud();
+    }
+
+    async function pushToCloud() {
+      if (!API_URL) return;
+      isSavingCloud = true;
+      setSyncStatus('☁️ جاري الحفظ...');
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ key: ADMIN_PASS, state })
+        });
+        setSyncStatus('☁️ محفوظ ومزامن');
+      } catch (err) {
+        setSyncStatus('⚠️ أوفلاين (محلي)');
+      } finally {
+        setTimeout(() => { isSavingCloud = false; }, 1200);
+      }
+    }
+
+    async function pullFromCloud(showMsg = false) {
+      if (!API_URL || isSavingCloud) return;
+      try {
+        const res = await fetch(API_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ok && data.state && data.state.days && data.state.venues) {
+          const remoteTs = data.state.updatedAt || 0;
+          const localTs = state.updatedAt || 0;
+          if (remoteTs >= localTs || showMsg) {
+            state = data.state;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            renderAll();
+            if (showMsg) showToast('تم التحديث من الشيت');
+          }
+          setSyncStatus('☁️ مزامن');
+        } else {
+          setSyncStatus('☁️ جاهز');
+        }
+      } catch (err) {
+        setSyncStatus('⚠️ تعذر التحديث');
+      }
     }
 
     function showToast(msg) {
@@ -1613,13 +1678,17 @@
           totalDrinks += c.count;
           if (c.minDiff > 0) minPeople.push(o.name);
 
+          const isMinGroup = c.raw < MIN_CHARGE;
+
           Object.entries(o.items || {}).forEach(([itemId, qty]) => {
             if (!qty) return;
             const m = venue.menu.find(x => x.id === itemId);
             if (!m) return;
-            if (!drinkAgg[itemId]) drinkAgg[itemId] = { name: m.name, count: 0, people: [] };
-            drinkAgg[itemId].count += qty;
-            drinkAgg[itemId].people.push(qty > 1 ? `${o.name} (${qty})` : o.name);
+            const key = `${itemId}__${isMinGroup ? 'min' : 'reg'}`;
+            const label = isMinGroup ? `${m.name} (ضمن المينيمم)` : `${m.name} (بسعره)`;
+            if (!drinkAgg[key]) drinkAgg[key] = { name: label, count: 0, people: [], isMin: isMinGroup };
+            drinkAgg[key].count += qty;
+            drinkAgg[key].people.push(qty > 1 ? `${o.name} (${qty})` : o.name);
           });
 
           return `
@@ -1643,9 +1712,9 @@
 
       if (minPeople.length > 0) {
         chipsHtml.push(`
-          <div class="drink-chip-box">
+          <div class="drink-chip-box min-box">
             <div class="drink-chip-head" onclick="toggleChipNames('chip_min')">
-              <span>▾ مينيمم</span>
+              <span>▾ مينيمم (بدون/أقل من 60)</span>
               <span class="drink-chip-count min-count">${minPeople.length}</span>
             </div>
             <div class="drink-chip-names" id="chip_min">${escapeHtml(minPeople.join('، '))}</div>
@@ -1653,14 +1722,14 @@
         `);
       }
 
-      Object.entries(drinkAgg).forEach(([id, info]) => {
+      Object.entries(drinkAgg).forEach(([key, info]) => {
         chipsHtml.push(`
-          <div class="drink-chip-box">
-            <div class="drink-chip-head" onclick="toggleChipNames('chip_${escapeHtml(id)}')">
+          <div class="drink-chip-box ${info.isMin ? 'min-box' : ''}">
+            <div class="drink-chip-head" onclick="toggleChipNames('chip_${escapeHtml(key)}')">
               <span>▾ ${escapeHtml(info.name)}</span>
-              <span class="drink-chip-count">${info.count}</span>
+              <span class="drink-chip-count ${info.isMin ? 'min-count' : ''}">${info.count}</span>
             </div>
-            <div class="drink-chip-names" id="chip_${escapeHtml(id)}">${escapeHtml(info.people.join('، '))}</div>
+            <div class="drink-chip-names" id="chip_${escapeHtml(key)}">${escapeHtml(info.people.join('، '))}</div>
           </div>
         `);
       });
@@ -1732,6 +1801,12 @@
     }
 
     renderAll();
+    pullFromCloud(false);
+    setInterval(() => {
+      if (!document.hidden && Object.keys(draftItems).length === 0) {
+        pullFromCloud(false);
+      }
+    }, 20000);
   </script>
 </body>
 </html>
